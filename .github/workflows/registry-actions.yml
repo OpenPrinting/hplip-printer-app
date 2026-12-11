@@ -21,6 +21,9 @@ on:
     types:
       - completed
 
+permissions:
+  contents: read
+
 jobs:
   build-rock:
     runs-on: ubuntu-22.04
@@ -39,6 +42,9 @@ jobs:
           path: ${{ steps.rockcraft.outputs.rock }}
 
   publish-rock:
+    permissions:
+      contents: read
+      packages: write
     needs: build-rock
     if: github.ref_name == 'main' || github.ref_name == 'master'
     runs-on: ubuntu-latest
