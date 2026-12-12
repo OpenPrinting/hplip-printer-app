@@ -1,5 +1,5 @@
 name: hplip-printer-app
-base: core22
+base: core26
 version: '3.22.10-13'
 grade: stable
 summary: HPLIP Printer Application
@@ -13,11 +13,11 @@ confinement: strict
 adopt-info: hplip
 
 # Only build on the architectures supported
-architectures:
-  - build-on: amd64
-  - build-on: arm64
-  - build-on: armhf
-  - build-on: riscv64
+platforms:
+  amd64:
+  arm64:
+  armhf:
+  riscv64:
 
 environment:
   MIBDIRS: /snap/hplip-printer-app/current/usr/share/snmp/mibs:/snap/hplip-printer-app/current/usr/share/snmp/mibs/iana:/snap/hplip-printer-app/current/usr/share/snmp/mibs/ietf
@@ -86,7 +86,7 @@ parts:
       # We stage libavahi-client3 already in the "cups" part, to stage
       # everything Avahi-related there, to avoid any file clashes.
       #- libavahi-client3
-      - libpng16-16
+      - libpng16-16t64
       - libusb-1.0-0
     prime:
       - -etc/fonts
@@ -149,54 +149,6 @@ parts:
       - -snap
     after: [cups, pappl, libcupsfilters, libppd]
 
-  qpdf:
-    source: https://github.com/qpdf/qpdf
-    source-type: git
-    source-tag: 'v11.10.1'
-    source-depth: 1
-# ext:updatesnap
-#   version-format:
-#     lower-than: '12'
-#     no-9x-revisions: true
-    plugin: cmake
-    cmake-parameters:
-      - -DCMAKE_INSTALL_PREFIX=/
-      - -DCMAKE_BUILD_RPATH_USE_ORIGIN=1
-      - -DUSE_IMPLICIT_CRYPTO=0
-      - -DREQUIRE_CRYPTO_GNUTLS=1
-      - -DSHOW_FAILED_TEST_OUTPUT=1
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-      - -DQTEST_COLOR=0
-    build-packages:
-      - cmake
-      - g++
-      - libjpeg-dev
-      - zlib1g-dev
-      - libgnutls28-dev
-    stage-packages:
-      - libjpeg-turbo8
-    stage:
-      # The *.la file which gets installed by "make install" contains a
-      # wrong prefix, breaking parts of this Snap which use this library
-      - -usr/lib/lib*.la
-    prime:
-      - lib/*/lib*.so*
-      - usr/lib/lib*.so*
-      - usr/lib/*/lib*.so*
-      - -etc/fonts
-      - -var
-      - -usr/include
-      - -share/man
-      - -share/doc
-      - -share/lintian
-      - -usr/share/fonts
-      - -usr/share/man
-      - -usr/share/doc
-      - -usr/share/doc-base
-      - -usr/share/lintian
-      - -usr/lib/libqpdf.a
-      - -usr/lib/libqpdf.la
-      - -usr/lib/pkgconfig
 
   ghostscript:
     #source: https://git.ghostscript.com/ghostpdl.git
@@ -223,10 +175,10 @@ parts:
       - --without-xps
       - --datarootdir=/snap/hplip-printer-app/current/usr/share/
     stage-packages:
-      - libpaper1
+      - libpaper2
       - libfontconfig1
       - libfreetype6
-      - libpng16-16
+      - libpng16-16t64
     prime:
       - usr/bin/gs
       - lib/*/lib*.so*
@@ -300,7 +252,7 @@ parts:
       - libavahi-compat-libdnssd-dev
       - libdbus-1-dev
       - libfontconfig1-dev
-      - libfreetype6-dev
+      - libfreetype-dev
       - libgnutls28-dev
       - libjpeg-dev
       - libkrb5-dev
@@ -354,10 +306,36 @@ parts:
       - -usr/lib/*/libuv.*
       - -usr/lib/*/libxml2.*
 
+  pdfio:
+    source: https://github.com/michaelrsweet/pdfio.git
+    source-tag: 'v1.6.7'
+    source-depth: 1
+# ext:updatesnap
+#   version-format:
+#     lower-than: '2'
+#     no-9x-revisions: true
+    plugin: autotools
+    autotools-configure-parameters:
+      - --prefix=/usr
+      # Prevent the libraries from being put into lib64
+      - --libdir=/usr/lib
+    build-packages:
+      - libpng-dev
+      - zlib1g-dev
+    stage-packages:
+      - libpng16-16t64
+    stage:
+      # The *.la file which gets installed by "make install" contains a
+      # wrong prefix, breaking parts of this Snap which use this library
+      - -usr/lib/lib*.la
+    prime:
+      - usr/lib/lib*.so*
+      - usr/lib/*/lib*.so*
+
   libcupsfilters:
     source: https://github.com/OpenPrinting/libcupsfilters
     source-type: git
-    source-tag: '2.1.1'
+    source-tag: '2.2.1'
     source-depth: 1
 # ext:updatesnap
 #   version-format:
@@ -379,25 +357,24 @@ parts:
       - g++
       - sharutils
       - liblcms2-dev
-      - libpoppler-cpp-dev
       - libpng-dev
       - libjpeg-dev
-      - libtiff5-dev
+      - libtiff-dev
       - zlib1g-dev
       - libfontconfig1-dev
       - libdbus-1-dev
       - libexif-dev
+      - libjxl-dev
     stage-packages:
-      - libpoppler-cpp0v5
       - libjbig0
       - liblcms2-2
       - libnspr4
       - libnss3
       - libopenjp2-7
-      - libpoppler118
-      - libtiff5
+      - libtiff6
       - libwebp7
       - libexif12
+      - libjxl0.11
     stage:
       # The *.la file which gets installed by "make install" contains a
       # wrong prefix, breaking parts of this Snap which use this library
@@ -419,7 +396,7 @@ parts:
       - usr/lib/*/nss
       # Reported unused by snapcraft linter
       - -usr/lib/*/libssl3.*
-    after: [cups, qpdf, ghostscript]
+    after: [cups, ghostscript, pdfio]
 
   libppd:
     source: https://github.com/OpenPrinting/libppd
@@ -649,7 +626,7 @@ parts:
         for file in `find . -name '*.ppd'`; do \
           perl -p -i -e 's/(\*NickName:.*\S+)\s*\(recommended\)/\1/' $file; \
         done; \
-        PYTHONPATH=$CRAFT_STAGE/lib/python3.10/site-packages $CRAFT_STAGE/bin/pyppd -v -o hplip-ppds .; \
+        PYTHONPATH=$CRAFT_STAGE/lib/python3.14/site-packages $CRAFT_STAGE/bin/pyppd -v -o hplip-ppds .; \
         mv hplip-ppds ../..; \
         cd ../..; \
         rm -rf hplip; \
@@ -690,22 +667,22 @@ parts:
     stage-packages:
       - python3
       - python3-minimal
-      - python3.10
-      - python3.10-minimal
+      - python3.14
+      - python3.14-minimal
       - python3-dbus
       - python3-distro
       - python3-gi
       - python3-pexpect
       - python3-pil
       - python3-reportlab
-      - libpython3.10
-      - libpython3.10-stdlib
+      - libpython3.14
+      - libpython3.14-stdlib
       - wget
       - xz-utils
       # We stage avahi-utils already in the "cups" part, to stage
       # everything Avahi-related there, to avoid any file clashes.
       #- avahi-utils
-      - libsnmp40
+      - libsnmp40t64
       - libsnmp-base
     organize:
       usr/lib/cups/filter/hpcups: usr/lib/hplip-printer-app/filter/hpcups
@@ -792,11 +769,11 @@ parts:
       - libusb-1.0-0
       - libjbig0
       - liblcms2-2
-      - libtiff5
+      - libtiff6
       - libwebp7
-      - libcurl3-gnutls
-      - libssl3
-      - libldap-2.5-0
+      - libcurl3t64-gnutls
+      - libssl3t64
+      - libldap2
       - libnghttp2-14
       - librtmp1
       - libsasl2-2
