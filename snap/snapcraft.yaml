@@ -828,8 +828,8 @@ parts:
       - udev
     prime:
       - -etc
-      - bin
-      - -bin/systemd-hwdb
+      # udevadm is in /usr/bin since Ubuntu's /usr merge
+      - usr/bin/udevadm
       - -lib
       - scripts/
       - usr/lib/hplip-printer-app/backend/
