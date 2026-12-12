@@ -497,7 +497,9 @@ parts:
     #source: https://sourceforge.net/projects/hplip/files/hplip/3.22.10/hplip-3.22.10.tar.gz
     plugin: autotools
     build-environment:
-      - PYTHON: python3
+      # The build host's Python, not the one from stage-packages which is
+      # first in PATH, configure needs distutils from python3-setuptools
+      - PYTHON: /usr/bin/python3
       - LD_LIBRARY_PATH: $CRAFT_STAGE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
       - CUPS_DATADIR: $CRAFT_STAGE/usr/share/cups
       - PPDC_DATADIR: $CRAFT_STAGE/usr/share/ppdc
