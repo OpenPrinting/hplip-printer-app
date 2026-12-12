@@ -465,13 +465,14 @@ parts:
     # pyppd is only needed at build time. The python plugin of core26
     # wants a Python interpreter in the payload and points the script's
     # shebang into the Snap, so install the module and a wrapper which
-    # uses the Python of the build environment
+    # uses the Python of the build host (not the one from stage-packages,
+    # which is first in PATH and would get .pyc files written into the part)
     plugin: nil
     override-build: |
       set -eux
       mkdir -p $CRAFT_PART_INSTALL/bin $CRAFT_PART_INSTALL/lib/pyppd
       cp -r pyppd $CRAFT_PART_INSTALL/lib/pyppd/
-      printf '#!/bin/sh\nPYTHONPATH="$(dirname "$0")/../lib/pyppd" exec python3 -c "from pyppd import runner; runner.run()" "$@"\n' > $CRAFT_PART_INSTALL/bin/pyppd
+      printf '#!/bin/sh\nPYTHONPATH="$(dirname "$0")/../lib/pyppd" PYTHONDONTWRITEBYTECODE=1 exec /usr/bin/python3 -c "from pyppd import runner; runner.run()" "$@"\n' > $CRAFT_PART_INSTALL/bin/pyppd
       chmod +x $CRAFT_PART_INSTALL/bin/pyppd
     build-packages:
       - python3
