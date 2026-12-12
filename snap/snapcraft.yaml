@@ -674,6 +674,7 @@ parts:
       - libusb-1.0-0-dev
       - perl-base
       - python3
+      - python3-setuptools
       - xz-utils
       - curl
     stage-packages:
