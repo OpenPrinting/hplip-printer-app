@@ -154,7 +154,7 @@ parts:
     #source: https://git.ghostscript.com/ghostpdl.git
     source: https://github.com/ArtifexSoftware/ghostpdl.git
     source-type: git
-    source-tag: 'ghostpdl-10.06.0rc1_test001'
+    source-tag: 'ghostpdl-10.08.1'
     source-depth: 1
 # ext:updatesnap
 #   version-format:
