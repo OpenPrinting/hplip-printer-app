@@ -201,10 +201,13 @@ parts:
   cups:
     source: https://github.com/OpenPrinting/cups
     source-type: git
-    source-tag: 'v2.4.14'
+    # Not 2.4.21 for now, as its libcups breaks classic drivers
+    # (https://github.com/OpenPrinting/cups/issues/1857)
+    source-tag: 'v2.4.20'
     source-depth: 1
 # ext:updatesnap
 #   version-format:
+#     ignore-version: '2.4.21'
 #     lower-than: '3'
 #     no-9x-revisions: true
     plugin: autotools
