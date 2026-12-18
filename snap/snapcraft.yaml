@@ -645,11 +645,15 @@ parts:
       # (for Debian source)
       cp prnt/ps/*.ppd.gz $CRAFT_PART_INSTALL/usr/share/ppd/hplip/HP/
       # Handle the PPD files: Unzip, remove "(recommended)" (we have only
-      # HPLIP here, no other driver), compress into self-extracting archive
+      # HPLIP here, no other driver), empty the "%%" option codes (in
+      # JCLSetup options like HPEconoMode they get glued to "@PJL ENTER
+      # LANGUAGE" and comment it out, issue #17), compress into
+      # self-extracting archive
       ( cd $CRAFT_PART_INSTALL/usr/share/ppd/hplip/HP/; \
         find . -name '*.gz' | xargs gunzip -f; \
         for file in `find . -name '*.ppd'`; do \
           perl -p -i -e 's/(\*NickName:.*\S+)\s*\(recommended\)/\1/' $file; \
+          perl -p -i -e 's/^(\*\w+ [^:]+:\s*)"%%"(\s*)$/$1""$2/' $file; \
         done; \
         PYTHONPATH=$CRAFT_STAGE/lib/python3.14/site-packages $CRAFT_STAGE/bin/pyppd -v -o hplip-ppds .; \
         mv hplip-ppds ../..; \
