@@ -818,6 +818,13 @@ parts:
       - -usr/lib/*/libgssapi.*
     after: [avahi, pappl-retrofit, pappl, cups, libcupsfilters, libppd, hplip]
 
+  # CA bundle for libcurl, so that the proprietary plugin can be downloaded
+  # from HP's server (it redirects to https:, issue #26)
+  ca-certificates:
+    plugin: nil
+    stage-packages:
+      - ca-certificates_data
+
   avahi:
     plugin: autotools
     source: https://github.com/avahi/avahi.git
