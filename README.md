@@ -263,17 +263,14 @@ file for configuring SNMP network printer discovery.
 
 ## THE ROCK (OCI CONTAINER IMAGE)
 
-### Install from Docker Hub
+### Install from the GitHub Container Registry
 #### Prerequisites
 
 1. **Docker Installed**: Ensure Docker is installed on your system. You can download it from the [official Docker website](https://www.docker.com/get-started).
 
 #### Step-by-Step Guide
 
-You can pull the `hplip-printer-app` Docker image from either the GitHub Container Registry or Docker Hub.
-
-**From GitHub Container Registry** <br>
-To pull the image from the GitHub Container Registry, run the following command:
+To pull the `hplip-printer-app` image from the GitHub Container Registry, run the following command:
 ```sh
   sudo docker pull ghcr.io/openprinting/hplip-printer-app:latest
 ```
@@ -293,29 +290,6 @@ To run the container after pulling the image from the GitHub Container Registry,
       -v /dev/bus/usb:/dev/bus/usb:ro \
       --device-cgroup-rule='c 189:* rmw' \
       ghcr.io/openprinting/hplip-printer-app:latest
-```
-
-**From Docker Hub** <br>
-Alternatively, you can pull the image from Docker Hub, by running:
-```sh
-  sudo docker pull openprinting/hplip-printer-app
-```
-
-Create a Docker volume:
-```sh
-  sudo docker volume create hplip-printer-app
-```
-
-To run the container after pulling the image from Docker Hub, use:
-```sh
-  sudo docker run -d \
-      --name hplip-printer-app \
-      --network host \
-      -e PORT=<port> \
-      -v hplip-printer-app:/var/lib/hplip-printer-app \
-      -v /dev/bus/usb:/dev/bus/usb:ro \
-      --device-cgroup-rule='c 189:* rmw' \
-      openprinting/hplip-printer-app:latest
 ```
 
 - `PORT` is an optional environment variable used to start the printer-app on a specified port. If not provided, it will start on the default port 8000 or, if port 8000 is busy, on 8001 and so on.
