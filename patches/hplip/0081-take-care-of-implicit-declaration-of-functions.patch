@@ -1,0 +1,44 @@
+From: Thorsten Alteholz <debian@alteholz.de>
+Date: Sat, 27 Apr 2024 01:08:33 +0200
+Subject: take care of implicit declaration of functions
+
+---
+ scan/sane/orblite.c | 3 ++-
+ scan/sane/sclpml.c  | 3 +++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/scan/sane/orblite.c b/scan/sane/orblite.c
+index 1a42405..f03d5e6 100644
+--- a/scan/sane/orblite.c
++++ b/scan/sane/orblite.c
+@@ -24,6 +24,7 @@
+ #include <syslog.h>
+ #include "utils.h"
+ #include "io.h"
++#include <dlfcn.h>
+ 
+ #ifndef _STRINGIZE
+ # define _STRINGIZE(x) #x
+@@ -205,7 +206,7 @@ bugout:
+ 
+ static int bb_unload(SANE_THandle ps)
+ {
+-   _DBG("Calling orblite bb_unload: \n");
++   //_DBG("Calling orblite bb_unload: \n");
+    if (ps->bb_handle)
+    {
+       dlclose(ps->bb_handle);
+diff --git a/scan/sane/sclpml.c b/scan/sane/sclpml.c
+index 366b930..fddb08c 100644
+--- a/scan/sane/sclpml.c
++++ b/scan/sane/sclpml.c
+@@ -25,6 +25,9 @@
+ 
+ \************************************************************************************/
+ 
++#ifndef _GNU_SOURCE
++#define _GNU_SOURCE
++#endif
+ #include <stdio.h>
+ #include <string.h>
+ #include <unistd.h>

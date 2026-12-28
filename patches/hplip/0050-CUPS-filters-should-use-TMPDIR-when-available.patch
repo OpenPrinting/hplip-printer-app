@@ -1,0 +1,22 @@
+From: Tim Waugh <twaugh@fedoraproject.org>
+Date: Fri, 31 Jan 2020 12:39:29 +0100
+Subject: CUPS filters should use TMPDIR when available
+
+Origin: https://src.fedoraproject.org/rpms/hplip/blob/master/f/hplip-logdir.patch
+---
+ prnt/hpcups/SystemServices.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/prnt/hpcups/SystemServices.cpp b/prnt/hpcups/SystemServices.cpp
+index e917aaa..1063a15 100644
+--- a/prnt/hpcups/SystemServices.cpp
++++ b/prnt/hpcups/SystemServices.cpp
+@@ -39,7 +39,7 @@ SystemServices::SystemServices(int iLogLevel, int job_id, char* user_name) : m_i
+     {
+         char    fname[MAX_FILE_PATH_LEN];
+         const char *safe_user_name = is_safe_path_component(user_name) ? user_name : "unknown";
+-        sprintf(fname, "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, safe_user_name, job_id);
++        snprintf(fname, sizeof(fname), "%s/hpcups_%s_out_job%d_XXXXXX",CUPS_TMP_DIR, safe_user_name, job_id);
+         createTempFile(fname, &m_fp);
+         if (m_fp)
+         {
