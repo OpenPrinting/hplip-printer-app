@@ -418,7 +418,11 @@ hplip_download_file(pappl_system_t *system, const char *url)
   if (curl)
   {
     // Create a temporary file
+#if CUPS_VERSION_MAJOR >= 3
+    fd = cupsCreateTempFd(NULL, NULL, tempfile, sizeof(tempfile));
+#else
     fd = cupsTempFd(tempfile, sizeof(tempfile));
+#endif
     if (fd < 0 || !tempfile[0])
     {
       papplLog(system, PAPPL_LOGLEVEL_ERROR,
