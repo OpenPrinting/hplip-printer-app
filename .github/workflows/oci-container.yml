@@ -1,0 +1,41 @@
+name: OCI Container Build and Smoke Test
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and test (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build and smoke-test the HPLIP image
+        id: image
+        uses: OpenPrinting/pappl-retrofit/.github/actions/oci-build-smoke@b1e4a4e72a52506ba94b42a09f157d2596f5b328
+        with:
+          image-tag: hplip-printer-app:test
+          hostname: hplip-smoke
+
+      - name: Print test pages
+        run: scripts/test-container.sh "${{ steps.image.outputs.image-id }}"

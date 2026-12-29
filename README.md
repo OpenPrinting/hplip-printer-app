@@ -261,6 +261,86 @@ new rules).
 You can edit the `/var/snap/hplip-printer-app/common/cups/snmp.conf`
 file for configuring SNMP network printer discovery.
 
+## CLOUD-NATIVE OCI CONTAINER & SYSTEMD QUADLET
+
+The `Containerfile` builds an image with HPLIP 3.26.10 for amd64 and arm64.
+HPLIP is built from HP's source with the distribution patches from
+OpenPrinting's
+[legacy-drivers](https://github.com/OpenPrinting/legacy-drivers/tree/main/hplip)
+repository. The image contains no proprietary files.
+
+### Limitations
+
+- Printers which need HP's proprietary plugin are not supported yet.
+- Scanning and fax are not included.
+- On hosts with SELinux in enforcing mode, the default confinement can prevent
+  the Printer Application from announcing its queues with DNS-SD. Printing with
+  the address of the queue still works.
+- USB printers and network printers of HP have not been tested yet.
+
+### Build the image
+
+```sh
+git clone https://github.com/OpenPrinting/hplip-printer-app.git
+cd hplip-printer-app
+podman build -t localhost/hplip-printer-app:local .
+```
+
+To test the image with a simulated printer:
+
+```sh
+CONTAINER_ENGINE=podman scripts/test-container.sh localhost/hplip-printer-app:local
+```
+
+### Rootless Podman with systemd Quadlet
+
+Run these commands on Linux as the user who will run the Printer Application,
+without `sudo`. Port 8000 must be free. Install the unit and let it use the
+local image:
+
+```sh
+quadlet_dir="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
+mkdir -p "$quadlet_dir"
+sed -e 's|^Image=.*|Image=localhost/hplip-printer-app:local\nPull=never|' \
+    packaging/quadlet/hplip-printer-app.container \
+    > "$quadlet_dir/hplip-printer-app.container"
+systemctl --user daemon-reload
+systemctl --user start hplip-printer-app.service
+systemctl --user status hplip-printer-app.service
+```
+
+Then open http://localhost:8000 to set up printers. The service starts
+automatically when you log in. To start it at boot, without a login:
+
+```sh
+sudo loginctl enable-linger "$USER"
+```
+
+Settings and print jobs are kept in the volumes `hplip-printer-app-data` and
+`hplip-printer-app-spool`, also when you replace the image or restart the
+service. To see the log, use
+`journalctl --user -u hplip-printer-app.service`.
+
+To remove the service:
+
+```sh
+systemctl --user stop hplip-printer-app.service
+rm "$quadlet_dir/hplip-printer-app.container"
+systemctl --user daemon-reload
+```
+
+### Podman without Quadlet
+
+```sh
+podman run -d --name hplip-printer-app --network host \
+    -v hplip-printer-app-data:/var/lib/hplip-printer-app \
+    -v hplip-printer-app-spool:/var/spool/hplip-printer-app \
+    localhost/hplip-printer-app:local
+```
+
+Do not share the volumes with the Quadlet service, as the files in them belong
+to a different user.
+
 ## THE ROCK (OCI CONTAINER IMAGE)
 
 ### Install from the GitHub Container Registry

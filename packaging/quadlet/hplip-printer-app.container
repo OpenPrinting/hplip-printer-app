@@ -1,0 +1,34 @@
+[Unit]
+Description=HPLIP Printer Application
+Documentation=https://github.com/OpenPrinting/hplip-printer-app
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+# The registry's latest tag can point to a Rockcraft build. For a local
+# Containerfile build, follow the README to override Image= before starting.
+Image=ghcr.io/openprinting/hplip-printer-app:latest
+ContainerName=hplip-printer-app
+Network=host
+# Run as the login user so the host system bus sees the same UID.
+UserNS=keep-id
+User=%U
+Group=%G
+# Quadlet 4.9 lacks GroupAdd=.
+PodmanArgs=--group-add=lp
+Tmpfs=/run/hplip-printer-app:rw,U,mode=0700
+AddDevice=-/dev/bus/usb:/dev/bus/usb:rwm
+Volume=/run/dbus/system_bus_socket:/run/dbus/system_bus_socket:ro
+# U gives the login user ownership of the two private volumes.
+Volume=hplip-printer-app-data:/var/lib/hplip-printer-app:U
+Volume=hplip-printer-app-spool:/var/spool/hplip-printer-app:U
+DropCapability=ALL
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+# Preparing the image for keep-id can take several minutes on first use.
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=default.target

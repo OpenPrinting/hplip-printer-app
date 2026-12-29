@@ -1,0 +1,13 @@
+Load the firmware files of HP's proprietary plugin from the Printer
+Application's state directory, as the image itself is read-only.
+--- a/base/device.py
++++ b/base/device.py
+@@ -2622,7 +2622,7 @@
+ 
+     def downloadFirmware(self, usb_bus_id=None, usb_device_id=None): # Note: IDs not currently used
+         ok = False
+-        filename = os.path.join(prop.data_dir, "firmware", self.model.lower() + '.fw.gz')
++        filename = '/var/lib/hplip-printer-app/plugin/' + self.model.lower() + '.fw.gz'
+         log.debug(filename)
+ 
+         if os.path.exists(filename):
