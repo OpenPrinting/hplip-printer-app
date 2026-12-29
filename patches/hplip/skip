@@ -1,7 +1,0 @@
-# Debian patches that HPLIP 3.26.10 no longer needs
-0019-Fix-download-and-installation-of-HP-s-proprietary-pl.patch	# base/pkit.py was removed upstream
-0073-Fix-upstream-CFLAGS-override.patch	# upstream now restores CFLAGS after the Python check
-0077-Grow-m_pPrinterBuffer-if-needed-on-each-page.patch	# replaced by upstream's allocPrinterBuffer()
-0082-fix-FTBFS-with-gcc14.patch	# fixed upstream
-0085-Makefile.am-Install-D-Bus-policy-in-usr-not-etc.patch	# PolicyKit files were removed upstream
-0086-fix-FTBS-with-gcc-15.patch	# fixed upstream

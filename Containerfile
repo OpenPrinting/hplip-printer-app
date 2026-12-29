@@ -4,8 +4,8 @@ ARG HPLIP_VERSION=3.26.10
 FROM quay.io/fedora/fedora:45 AS hplip
 ARG HPLIP_VERSION
 ARG HPLIP_SHA256=55ddf24e22d3050bbbfd95ffd797c20f83d6e962bb40157b3e07a35d9e5eec45
-# Debian's packaging repository, for the distribution patches
-ARG HPLIP_DEBIAN_COMMIT=97f3fc8ebd666d61a0d692da476892a7132b01c4
+# OpenPrinting's HPLIP patches and source preparation
+ARG LEGACY_DRIVERS_COMMIT=7651efba0c05548d0d8519a509f0b94da33a771d
 
 RUN dnf install -y \
     autoconf \
@@ -35,25 +35,29 @@ RUN dnf install -y \
     && dnf clean all
 
 WORKDIR /build
-COPY patches/hplip /build/patches
-COPY scripts/patch-hplip.sh /build/
+COPY patches/hplip-plugin-*-oci.patch /build/patches/
 
-RUN curl -fsSL -o hplip.tar.gz \
+# prepare-source.sh removes HP's proprietary binaries and applies the
+# distribution patches. Our own patches only change where the plugin is stored.
+RUN curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o hplip.tar.gz \
         "https://downloads.sourceforge.net/project/hplip/hplip/${HPLIP_VERSION}/hplip-${HPLIP_VERSION}.tar.gz" \
     && echo "${HPLIP_SHA256}  hplip.tar.gz" | sha256sum -c - \
     && mkdir hplip \
     && tar xzf hplip.tar.gz -C hplip --strip-components=1 \
-    && git init -q debian \
-    && git -C debian fetch -q --depth 1 \
-        https://salsa.debian.org/printing-team/hplip.v2.git "$HPLIP_DEBIAN_COMMIT" \
-    && git -C debian checkout -q --detach FETCH_HEAD \
-    && test "$(git -C debian rev-parse HEAD)" = "$HPLIP_DEBIAN_COMMIT" \
-    && cd hplip \
-    && sh ../patch-hplip.sh /build/debian/debian/patches /build/patches
+    && git init -q legacy-drivers \
+    && git -C legacy-drivers fetch -q --depth 1 \
+        https://github.com/OpenPrinting/legacy-drivers.git "$LEGACY_DRIVERS_COMMIT" \
+    && git -C legacy-drivers checkout -q --detach FETCH_HEAD \
+    && test "$(git -C legacy-drivers rev-parse HEAD)" = "$LEGACY_DRIVERS_COMMIT" \
+    && legacy-drivers/hplip/prepare-source.sh hplip \
+    && for file in patches/*.patch; do \
+        patch -d hplip -p1 -f --no-backup-if-mismatch < "$file" || exit 1; \
+    done
 
 # Printing only: no scanning, fax or GUI
 RUN cd hplip \
-    && sh ../debian/debian/autogen.sh \
+    && touch NEWS README AUTHORS ChangeLog INSTALL \
+    && autoreconf --force --install \
     && ./configure \
         --prefix=/usr \
         --libdir=/usr/lib64 \
@@ -95,9 +99,7 @@ RUN ppd_dir=/rootfs/usr/share/ppd/hplip/HP \
     && gunzip -f "$ppd_dir"/*.gz \
     && perl -pi -e 's/(\*NickName:.*\S+)\s*\(recommended\)/$1/; s/^(\*\w+ [^:]+:\s*)"%%"(\s*)$/$1""$2/' "$ppd_dir"/*.ppd \
     && find /rootfs/usr/share/hplip -name '*.py' -exec sed -i '1s|^#!.*python.*|#!/usr/bin/python3|' {} + \
-    && install -Dm 0644 debian/debian/upstream/signing-key.asc /rootfs/usr/share/hplip/signing-key.asc \
-    && install -Dm 0644 hplip/COPYING /rootfs/usr/share/licenses/hplip-printer-app-hplip/COPYING \
-    && install -Dm 0644 debian/debian/copyright /rootfs/usr/share/licenses/hplip-printer-app-hplip/copyright
+    && install -Dm 0644 hplip/COPYING /rootfs/usr/share/licenses/hplip-printer-app-hplip/COPYING
 
 
 FROM quay.io/fedora/fedora:45 AS builder
