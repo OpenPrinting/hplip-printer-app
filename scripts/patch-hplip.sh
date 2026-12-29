@@ -14,8 +14,8 @@ ours=$2
 # Debian's patches expect uncompressed PPD files
 find . -name '*.ppd.gz' -exec gunzip -f {} +
 
-# Never build with or ship HP's proprietary binaries
-rm -rf prnt/plugins prnt/hpcups/libImageProcessor-*.so
+# Never build with or ship HP's proprietary and prebuilt binaries
+rm -rf prnt/plugins prnt/hpcups/libImageProcessor-*.so locatedriver
 
 sed -e 's/[[:space:]]*#.*//' -e '/^$/d' "$debian/series" | while read -r name; do
     if sed 's/[[:space:]]*#.*//' "$ours/skip" | grep -qxF "$name"; then
